@@ -334,6 +334,53 @@ describe(`Uint8Array tools`, () => {
         );
       });
 
+      it("should preserve a UTF-8 BOM in toUtf8", () => {
+        const bomBytes = f([0xef, 0xbb, 0xbf, 0x61]);
+
+        expect(tools.toUtf8(bomBytes)).toEqual("\uFEFFa");
+        expect(tools.fromUtf8(tools.toUtf8(bomBytes))).toEqual(bomBytes);
+      });
+
+      it("should reject negative values in unsigned writes", () => {
+        const bytes = new Uint8Array(8);
+
+        expect(() => tools.writeUInt8(bytes, 0, -1)).toThrow();
+        expect(() => tools.writeUInt16(bytes, 0, -1, "LE")).toThrow();
+        expect(() => tools.writeUInt32(bytes, 0, -1, "LE")).toThrow();
+        expect(() => tools.writeUInt64(bytes, 0, -1n, "LE")).toThrow();
+      });
+
+      it("should reject invalid numeric offsets for reads and writes", () => {
+        const bytes = new Uint8Array(8);
+
+        for (const offset of [-1, 0.5, NaN, Infinity]) {
+          const reads = [
+            () => tools.readUInt8(bytes, offset),
+            () => tools.readUInt16(bytes, offset, "LE"),
+            () => tools.readUInt32(bytes, offset, "LE"),
+            () => tools.readUInt64(bytes, offset, "LE"),
+            () => tools.readInt8(bytes, offset),
+            () => tools.readInt16(bytes, offset, "LE"),
+            () => tools.readInt32(bytes, offset, "LE"),
+            () => tools.readInt64(bytes, offset, "LE"),
+          ];
+          const writes = [
+            () => tools.writeUInt8(bytes, offset, 1),
+            () => tools.writeUInt16(bytes, offset, 1, "LE"),
+            () => tools.writeUInt32(bytes, offset, 1, "LE"),
+            () => tools.writeUInt64(bytes, offset, 1n, "LE"),
+            () => tools.writeInt8(bytes, offset, 1),
+            () => tools.writeInt16(bytes, offset, 1, "LE"),
+            () => tools.writeInt32(bytes, offset, 1, "LE"),
+            () => tools.writeInt64(bytes, offset, 1n, "LE"),
+          ];
+
+          for (const operation of [...reads, ...writes]) {
+            expect(operation).toThrow();
+          }
+        }
+      });
+
       it("should read bytes at the correct offset", () => {
         const actualArray = new Uint8Array(200);
         const expectedArray = Buffer.alloc(200);

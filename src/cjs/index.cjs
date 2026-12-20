@@ -33,7 +33,7 @@ function compare(v1, v2) {
     return Buffer.from(v1).compare(Buffer.from(v2));
 }
 exports.compare = compare;
-function checkReadOffset(buffer, offset, byteLength) {
+function checkOffset(buffer, offset, byteLength) {
     // Direct Uint8Array indexing does not validate these values, while Node.js
     // Buffer throws.
     if (!Number.isInteger(offset) ||
@@ -45,9 +45,7 @@ function checkReadOffset(buffer, offset, byteLength) {
     }
 }
 function writeUInt8(buffer, offset, value) {
-    if (offset + 1 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 1);
     const buf = Buffer.alloc(1);
     buf.writeUInt8(value, 0);
     buffer.set(Uint8Array.from(buf), offset);
@@ -55,9 +53,7 @@ function writeUInt8(buffer, offset, value) {
 }
 exports.writeUInt8 = writeUInt8;
 function writeUInt16(buffer, offset, value, littleEndian) {
-    if (offset + 2 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 2);
     littleEndian = littleEndian.toUpperCase();
     const buf = Buffer.alloc(2);
     if (littleEndian === "LE") {
@@ -71,9 +67,7 @@ function writeUInt16(buffer, offset, value, littleEndian) {
 }
 exports.writeUInt16 = writeUInt16;
 function writeUInt32(buffer, offset, value, littleEndian) {
-    if (offset + 4 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 4);
     littleEndian = littleEndian.toUpperCase();
     const buf = Buffer.alloc(4);
     if (littleEndian === "LE") {
@@ -87,9 +81,7 @@ function writeUInt32(buffer, offset, value, littleEndian) {
 }
 exports.writeUInt32 = writeUInt32;
 function writeUInt64(buffer, offset, value, littleEndian) {
-    if (offset + 8 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 8);
     littleEndian = littleEndian.toUpperCase();
     const buf = Buffer.alloc(8);
     if (value > 0xffffffffffffffffn) {
@@ -106,12 +98,12 @@ function writeUInt64(buffer, offset, value, littleEndian) {
 }
 exports.writeUInt64 = writeUInt64;
 function readUInt8(buffer, offset) {
-    checkReadOffset(buffer, offset, 1);
+    checkOffset(buffer, offset, 1);
     return buffer[offset];
 }
 exports.readUInt8 = readUInt8;
 function readUInt16(buffer, offset, littleEndian) {
-    checkReadOffset(buffer, offset, 2);
+    checkOffset(buffer, offset, 2);
     littleEndian = littleEndian.toUpperCase();
     // Match Node.js Buffer's implementation by expressing each byte's
     // positional value.
@@ -121,7 +113,7 @@ function readUInt16(buffer, offset, littleEndian) {
 }
 exports.readUInt16 = readUInt16;
 function readUInt32(buffer, offset, littleEndian) {
-    checkReadOffset(buffer, offset, 4);
+    checkOffset(buffer, offset, 4);
     littleEndian = littleEndian.toUpperCase();
     // Multiplication preserves the unsigned range; bitwise operators coerce
     // values to signed int32.
@@ -137,7 +129,7 @@ function readUInt32(buffer, offset, littleEndian) {
 }
 exports.readUInt32 = readUInt32;
 function readUInt64(buffer, offset, littleEndian) {
-    checkReadOffset(buffer, offset, 8);
+    checkOffset(buffer, offset, 8);
     littleEndian = littleEndian.toUpperCase();
     let lo;
     let hi;
@@ -172,9 +164,7 @@ function readUInt64(buffer, offset, littleEndian) {
 }
 exports.readUInt64 = readUInt64;
 function writeInt8(buffer, offset, value) {
-    if (offset + 1 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 1);
     const buf = Buffer.alloc(1);
     buf.writeInt8(value, 0);
     buffer.set(Uint8Array.from(buf), offset);
@@ -182,9 +172,7 @@ function writeInt8(buffer, offset, value) {
 }
 exports.writeInt8 = writeInt8;
 function writeInt16(buffer, offset, value, littleEndian) {
-    if (offset + 2 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 2);
     littleEndian = littleEndian.toUpperCase();
     const buf = Buffer.alloc(2);
     if (littleEndian === "LE") {
@@ -198,9 +186,7 @@ function writeInt16(buffer, offset, value, littleEndian) {
 }
 exports.writeInt16 = writeInt16;
 function writeInt32(buffer, offset, value, littleEndian) {
-    if (offset + 4 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 4);
     littleEndian = littleEndian.toUpperCase();
     const buf = Buffer.alloc(4);
     if (littleEndian === "LE") {
@@ -214,9 +200,7 @@ function writeInt32(buffer, offset, value, littleEndian) {
 }
 exports.writeInt32 = writeInt32;
 function writeInt64(buffer, offset, value, littleEndian) {
-    if (offset + 8 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 8);
     if (value > 0x7fffffffffffffffn || value < -0x8000000000000000n) {
         throw new Error(`The value of "value" is out of range. It must be >= ${-0x8000000000000000n} and <= ${0x7fffffffffffffffn}. Received ${value}`);
     }
@@ -233,7 +217,7 @@ function writeInt64(buffer, offset, value, littleEndian) {
 }
 exports.writeInt64 = writeInt64;
 function readInt8(buffer, offset) {
-    checkReadOffset(buffer, offset, 1);
+    checkOffset(buffer, offset, 1);
     const val = buffer[offset];
     // Convert from two's complement explicitly instead of using Node.js
     // Buffer's branchless sign-extension expression.
@@ -241,7 +225,7 @@ function readInt8(buffer, offset) {
 }
 exports.readInt8 = readInt8;
 function readInt16(buffer, offset, littleEndian) {
-    checkReadOffset(buffer, offset, 2);
+    checkOffset(buffer, offset, 2);
     littleEndian = littleEndian.toUpperCase();
     const val = littleEndian === "LE"
         ? buffer[offset] + buffer[offset + 1] * 2 ** 8
@@ -252,7 +236,7 @@ function readInt16(buffer, offset, littleEndian) {
 }
 exports.readInt16 = readInt16;
 function readInt32(buffer, offset, littleEndian) {
-    checkReadOffset(buffer, offset, 4);
+    checkOffset(buffer, offset, 4);
     littleEndian = littleEndian.toUpperCase();
     // Node.js Buffer's implementation shifts only the most-significant byte so
     // JavaScript sign-extends it.
@@ -268,7 +252,7 @@ function readInt32(buffer, offset, littleEndian) {
 }
 exports.readInt32 = readInt32;
 function readInt64(buffer, offset, littleEndian) {
-    checkReadOffset(buffer, offset, 8);
+    checkOffset(buffer, offset, 8);
     littleEndian = littleEndian.toUpperCase();
     let lo;
     let hi;
