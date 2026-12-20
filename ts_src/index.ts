@@ -33,7 +33,7 @@ export function compare(v1: Uint8Array, v2: Uint8Array): CompareResult {
 
 export type endian = "LE" | "BE" | "le" | "be";
 
-function checkReadOffset(
+function checkOffset(
   buffer: Uint8Array,
   offset: number,
   byteLength: number
@@ -56,9 +56,7 @@ export function writeUInt8(
   offset: number,
   value: number
 ): number {
-  if (offset + 1 > buffer.length) {
-    throw new Error("Offset is outside the bounds of Uint8Array");
-  }
+  checkOffset(buffer, offset, 1);
 
   const buf = Buffer.alloc(1);
   buf.writeUInt8(value, 0);
@@ -73,9 +71,7 @@ export function writeUInt16(
   value: number,
   littleEndian: endian
 ): number {
-  if (offset + 2 > buffer.length) {
-    throw new Error("Offset is outside the bounds of Uint8Array");
-  }
+  checkOffset(buffer, offset, 2);
 
   littleEndian = littleEndian.toUpperCase() as endian;
 
@@ -97,9 +93,7 @@ export function writeUInt32(
   value: number,
   littleEndian: endian
 ): number {
-  if (offset + 4 > buffer.length) {
-    throw new Error("Offset is outside the bounds of Uint8Array");
-  }
+  checkOffset(buffer, offset, 4);
 
   littleEndian = littleEndian.toUpperCase() as endian;
 
@@ -121,9 +115,7 @@ export function writeUInt64(
   value: bigint,
   littleEndian: endian
 ): number {
-  if (offset + 8 > buffer.length) {
-    throw new Error("Offset is outside the bounds of Uint8Array");
-  }
+  checkOffset(buffer, offset, 8);
 
   littleEndian = littleEndian.toUpperCase() as endian;
 
@@ -146,7 +138,7 @@ export function writeUInt64(
 }
 
 export function readUInt8(buffer: Uint8Array, offset: number): number {
-  checkReadOffset(buffer, offset, 1);
+  checkOffset(buffer, offset, 1);
 
   return buffer[offset];
 }
@@ -156,7 +148,7 @@ export function readUInt16(
   offset: number,
   littleEndian: endian
 ): number {
-  checkReadOffset(buffer, offset, 2);
+  checkOffset(buffer, offset, 2);
 
   littleEndian = littleEndian.toUpperCase() as endian;
 
@@ -172,7 +164,7 @@ export function readUInt32(
   offset: number,
   littleEndian: endian
 ): number {
-  checkReadOffset(buffer, offset, 4);
+  checkOffset(buffer, offset, 4);
 
   littleEndian = littleEndian.toUpperCase() as endian;
 
@@ -194,7 +186,7 @@ export function readUInt64(
   offset: number,
   littleEndian: endian
 ): bigint {
-  checkReadOffset(buffer, offset, 8);
+  checkOffset(buffer, offset, 8);
 
   littleEndian = littleEndian.toUpperCase() as endian;
 
@@ -236,9 +228,7 @@ export function writeInt8(
   offset: number,
   value: number
 ): number {
-  if (offset + 1 > buffer.length) {
-    throw new Error("Offset is outside the bounds of Uint8Array");
-  }
+  checkOffset(buffer, offset, 1);
 
   const buf = Buffer.alloc(1);
   buf.writeInt8(value, 0);
@@ -253,9 +243,7 @@ export function writeInt16(
   value: number,
   littleEndian: endian
 ): number {
-  if (offset + 2 > buffer.length) {
-    throw new Error("Offset is outside the bounds of Uint8Array");
-  }
+  checkOffset(buffer, offset, 2);
 
   littleEndian = littleEndian.toUpperCase() as endian;
 
@@ -275,9 +263,7 @@ export function writeInt32(
   value: number,
   littleEndian: endian
 ): number {
-  if (offset + 4 > buffer.length) {
-    throw new Error("Offset is outside the bounds of Uint8Array");
-  }
+  checkOffset(buffer, offset, 4);
 
   littleEndian = littleEndian.toUpperCase() as endian;
 
@@ -297,9 +283,7 @@ export function writeInt64(
   value: bigint,
   littleEndian: endian
 ): number {
-  if (offset + 8 > buffer.length) {
-    throw new Error("Offset is outside the bounds of Uint8Array");
-  }
+  checkOffset(buffer, offset, 8);
 
   if (value > 0x7fffffffffffffffn || value < -0x8000000000000000n) {
     throw new Error(
@@ -320,7 +304,7 @@ export function writeInt64(
 }
 
 export function readInt8(buffer: Uint8Array, offset: number): number {
-  checkReadOffset(buffer, offset, 1);
+  checkOffset(buffer, offset, 1);
 
   const val = buffer[offset];
 
@@ -334,7 +318,7 @@ export function readInt16(
   offset: number,
   littleEndian: endian
 ): number {
-  checkReadOffset(buffer, offset, 2);
+  checkOffset(buffer, offset, 2);
 
   littleEndian = littleEndian.toUpperCase() as endian;
 
@@ -353,7 +337,7 @@ export function readInt32(
   offset: number,
   littleEndian: endian
 ): number {
-  checkReadOffset(buffer, offset, 4);
+  checkOffset(buffer, offset, 4);
 
   littleEndian = littleEndian.toUpperCase() as endian;
 
@@ -375,7 +359,7 @@ export function readInt64(
   offset: number,
   littleEndian: endian
 ): bigint {
-  checkReadOffset(buffer, offset, 8);
+  checkOffset(buffer, offset, 8);
 
   littleEndian = littleEndian.toUpperCase() as endian;
 

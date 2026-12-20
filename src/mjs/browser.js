@@ -9,7 +9,7 @@ const HEX_CODEPOINTS = Array(256)
     return index < 0 ? undefined : index < 16 ? index : index - 6;
 });
 const ENCODER = new TextEncoder();
-const DECODER = new TextDecoder();
+const DECODER = new TextDecoder("utf-8", { ignoreBOM: true });
 export function toUtf8(bytes) {
     return DECODER.decode(bytes);
 }
@@ -88,22 +88,29 @@ export function compare(v1, v2) {
     }
     return v1.length === v2.length ? 0 : v1.length > v2.length ? 1 : -1;
 }
-export function writeUInt8(buffer, offset, value) {
-    if (offset + 1 > buffer.length) {
+function checkOffset(buffer, offset, byteLength) {
+    // Direct Uint8Array indexing does not validate these values, while Node.js
+    // Buffer throws.
+    if (!Number.isInteger(offset) ||
+        !Number.isInteger(byteLength) ||
+        offset < 0 ||
+        byteLength < 0 ||
+        offset + byteLength > buffer.length) {
         throw new Error("Offset is outside the bounds of Uint8Array");
     }
-    if (value > 0xff) {
+}
+export function writeUInt8(buffer, offset, value) {
+    checkOffset(buffer, offset, 1);
+    if (value < 0 || value > 0xff) {
         throw new Error(`The value of "value" is out of range. It must be >= 0 and <= ${0xff}. Received ${value}`);
     }
     buffer[offset] = value;
     return offset + 1;
 }
 export function writeUInt16(buffer, offset, value, littleEndian) {
-    if (offset + 2 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 2);
     littleEndian = littleEndian.toUpperCase();
-    if (value > 0xffff) {
+    if (value < 0 || value > 0xffff) {
         throw new Error(`The value of "value" is out of range. It must be >= 0 and <= ${0xffff}. Received ${value}`);
     }
     if (littleEndian === "LE") {
@@ -117,11 +124,9 @@ export function writeUInt16(buffer, offset, value, littleEndian) {
     return offset + 2;
 }
 export function writeUInt32(buffer, offset, value, littleEndian) {
-    if (offset + 4 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 4);
     littleEndian = littleEndian.toUpperCase();
-    if (value > 0xffffffff) {
+    if (value < 0 || value > 0xffffffff) {
         throw new Error(`The value of "value" is out of range. It must be >= 0 and <= ${0xffffffff}. Received ${value}`);
     }
     if (littleEndian === "LE") {
@@ -139,11 +144,9 @@ export function writeUInt32(buffer, offset, value, littleEndian) {
     return offset + 4;
 }
 export function writeUInt64(buffer, offset, value, littleEndian) {
-    if (offset + 8 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 8);
     littleEndian = littleEndian.toUpperCase();
-    if (value > 0xffffffffffffffffn) {
+    if (value < 0n || value > 0xffffffffffffffffn) {
         throw new Error(`The value of "value" is out of range. It must be >= 0 and <= ${0xffffffffffffffffn}. Received ${value}`);
     }
     if (littleEndian === "LE") {
@@ -169,15 +172,11 @@ export function writeUInt64(buffer, offset, value, littleEndian) {
     return offset + 8;
 }
 export function readUInt8(buffer, offset) {
-    if (offset + 1 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 1);
     return buffer[offset];
 }
 export function readUInt16(buffer, offset, littleEndian) {
-    if (offset + 2 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 2);
     littleEndian = littleEndian.toUpperCase();
     if (littleEndian === "LE") {
         let num = 0;
@@ -193,9 +192,7 @@ export function readUInt16(buffer, offset, littleEndian) {
     }
 }
 export function readUInt32(buffer, offset, littleEndian) {
-    if (offset + 4 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 4);
     littleEndian = littleEndian.toUpperCase();
     if (littleEndian === "LE") {
         let num = 0;
@@ -215,9 +212,7 @@ export function readUInt32(buffer, offset, littleEndian) {
     }
 }
 export function readUInt64(buffer, offset, littleEndian) {
-    if (offset + 8 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 8);
     littleEndian = littleEndian.toUpperCase();
     if (littleEndian === "LE") {
         let num = 0n;
@@ -245,9 +240,7 @@ export function readUInt64(buffer, offset, littleEndian) {
     }
 }
 export function writeInt8(buffer, offset, value) {
-    if (offset + 1 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 1);
     if (value > 0x7f || value < -0x80) {
         throw new Error(`The value of "value" is out of range. It must be >= ${-0x80} and <= ${0x7f}. Received ${value}`);
     }
@@ -255,9 +248,7 @@ export function writeInt8(buffer, offset, value) {
     return offset + 1;
 }
 export function writeInt16(buffer, offset, value, littleEndian) {
-    if (offset + 2 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 2);
     if (value > 0x7fff || value < -0x8000) {
         throw new Error(`The value of "value" is out of range. It must be >= ${-0x8000} and <= ${0x7fff}. Received ${value}`);
     }
@@ -273,9 +264,7 @@ export function writeInt16(buffer, offset, value, littleEndian) {
     return offset + 2;
 }
 export function writeInt32(buffer, offset, value, littleEndian) {
-    if (offset + 4 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 4);
     if (value > 0x7fffffff || value < -0x80000000) {
         throw new Error(`The value of "value" is out of range. It must be >= ${-0x80000000} and <= ${0x7fffffff}. Received ${value}`);
     }
@@ -295,9 +284,7 @@ export function writeInt32(buffer, offset, value, littleEndian) {
     return offset + 4;
 }
 export function writeInt64(buffer, offset, value, littleEndian) {
-    if (offset + 8 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 8);
     if (value > 0x7fffffffffffffffn || value < -0x8000000000000000n) {
         throw new Error(`The value of "value" is out of range. It must be >= ${-0x8000000000000000n} and <= ${0x7fffffffffffffffn}. Received ${value}`);
     }
@@ -325,9 +312,7 @@ export function writeInt64(buffer, offset, value, littleEndian) {
     return offset + 8;
 }
 export function readInt8(buffer, offset) {
-    if (offset + 1 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 1);
     const val = buffer[offset];
     if (val <= 0x7f) {
         return val;
@@ -337,9 +322,7 @@ export function readInt8(buffer, offset) {
     }
 }
 export function readInt16(buffer, offset, littleEndian) {
-    if (offset + 2 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 2);
     littleEndian = littleEndian.toUpperCase();
     if (littleEndian === "LE") {
         const val = buffer[offset] + (buffer[offset + 1] << 8);
@@ -351,9 +334,7 @@ export function readInt16(buffer, offset, littleEndian) {
     }
 }
 export function readInt32(buffer, offset, littleEndian) {
-    if (offset + 4 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 4);
     littleEndian = littleEndian.toUpperCase();
     if (littleEndian === "LE") {
         const val = buffer[offset] +
@@ -371,9 +352,7 @@ export function readInt32(buffer, offset, littleEndian) {
     }
 }
 export function readInt64(buffer, offset, littleEndian) {
-    if (offset + 8 > buffer.length) {
-        throw new Error("Offset is outside the bounds of Uint8Array");
-    }
+    checkOffset(buffer, offset, 8);
     littleEndian = littleEndian.toUpperCase();
     let num = 0n;
     if (littleEndian === "LE") {
